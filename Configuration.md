@@ -9,3 +9,5 @@ public partial class UserViewModel
     public string Surname { get; }
 }
 ```
+
+## Ignore Property
