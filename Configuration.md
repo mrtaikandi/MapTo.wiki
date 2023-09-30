@@ -47,10 +47,13 @@ public partial class UserViewModel
     ...
 
     [MapProperty(From = nameof(User.Id))]    
-    [PropertyTypeConverter(nameof(IntToHexConverter))]
+    [PropertyTypeConverter(nameof(Converters.IntToHexConverter))]
     public string Key { get; }
+}
 
-    private static string IntToHexConverter(int source) => $"{source:X}"; // The converter method.
+internal static class Converters
+{
+    public static string IntToHexConverter(int source) => $"{source:X}"; // The converter method.
 }
 ```
 
