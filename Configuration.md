@@ -63,9 +63,9 @@ public partial class UserViewModel
 {
     ...
 
-    private static User? BeforeMap(User? source) => ... // The method to be called before mapping.
+    private static User? BeforeMap(User? source) { ... } // The method to be called before mapping.
 
-    private static void AfterMap(UserViewModel target) => ... // The method to be called after mapping.
+    private static void AfterMap(UserViewModel target) { ... } // The method to be called after mapping.
 }
 ```
 > **Warning** <br> The `BeforeMap` method can either be `void` or return the `source` type. If it returns the `source` type, the returned value will be used for mapping instead of the original `source` value. If you return `null` in the `BeforeMap` method, the mapping will be skipped and `null` will be returned as the result of the mapping operation.
