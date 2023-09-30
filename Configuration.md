@@ -13,7 +13,7 @@ public partial class UserViewModel
 ```
 
 ## Ignore Property
-To prevent a property from getting mapped, we can use the `IgnoreProperty` attribute to annotate the property in the target class.
+To prevent a property from being mapped, we can use the `IgnoreProperty` attribute to annotate the property in the target class.
 
 ```c#
 [MapFrom(typeof(User))]
@@ -27,7 +27,7 @@ public partial class UserViewModel
 ```
 
 ## Property Type Conversion
-Sometimes, we need to convert the type of a property while mapping. For example, we may need to convert a `string` property to an `int` property or vice versa. In such cases, we can use the `PropertyTypeConverter` attribute.
+Sometimes, we need to convert the type of a property while mapping. For example, we may need to convert a `DateTime` property to a `string` property or vice versa. In such cases, we can use the `PropertyTypeConverter` attribute.
 
 The `PropertyTypeConverter` attribute accepts the name of a static method with the following signature defined in the target class or any other class that it has access to and calls it to convert the property value.
 
@@ -53,3 +53,20 @@ public partial class UserViewModel
     private static string IntToHexConverter(int source) => $"{source:X}"; // The converter method.
 }
 ```
+
+## Before or After Mapping Events
+Occasionally, we may need to perform some actions before or after mapping. For example, we may need to set a property value before mapping, or we may need to perform some actions after mapping. In such cases, we can use the `BeforeMap` and `AfterMap` properties of the `MapFrom` attribute and register the static methods we want to be called before or after mapping.
+
+```c#
+[MapFrom(typeof(User), BeforeMap = nameof(BeforeMap), AfterMap = nameof(AfterMap))]
+public partial class UserViewModel
+{
+    ...
+
+    private static User? BeforeMap(User? source) => ... // The method to be called before mapping.
+
+    private static void AfterMap(UserViewModel target) => ... // The method to be called after mapping.
+}
+```
+
+> 💡 If any of the above attributes require a method, `MapTo` will guide you with appropriate compiler warnings or errors to help with the method declaration.
