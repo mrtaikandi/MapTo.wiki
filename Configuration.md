@@ -68,5 +68,6 @@ public partial class UserViewModel
     private static void AfterMap(UserViewModel target) => ... // The method to be called after mapping.
 }
 ```
+> **Note:** <br> The `BeforeMap` method can either be `void` or return the `source` type. If it returns the `source` type, the returned value will be used for mapping instead of the original `source` value. If you return `null` in the `BeforeMap` method, the mapping will be skipped and `null` will be returned as the result of the mapping operation.
 
 > 💡 If any of the above attributes require a method, `MapTo` will guide you with appropriate compiler warnings or errors to help with the method declaration.
