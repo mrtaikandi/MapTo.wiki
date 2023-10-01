@@ -74,3 +74,87 @@ public partial class UserViewModel
 > **Warning** <br> The `BeforeMap` method can either be `void` or return the `source` type. If it returns the `source` type, the returned value will be used for mapping instead of the original `source` value. If you return `null` in the `BeforeMap` method, the mapping will be skipped and `null` will be returned as the result of the mapping operation.
 
 > 💡 If any of the above attributes require a method, `MapTo` will guide you with appropriate compiler warnings or errors to help with the method declaration.
+
+## Constructor Mapping
+`MapTo` can also automatically generate a constructor for read-only properties. To enable this feature, we must declare the target class as `partial` and declare the required properties only with `get` accessors.
+
+```c#
+[MapFrom(typeof(User))]
+public partial class UserViewModel
+{    
+    public int Id { get; }
+
+    public string FirstName { get; }
+
+    public string LastName { get; }
+}
+```
+This will generate the following constructor for the `UserViewModel` class.
+
+```c#
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("MapTo", "0.9.1.25168")]
+public partial class UserViewModel
+{
+    public UserViewModel(int id, string firstName, string lastName)
+    {
+        Id = id;
+        FirstName = firstName;
+        LastName = lastName;
+    }
+}
+```
+
+It also generates the following extension method for the `User` class and uses the constructor to map the properties.
+
+```c#
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("MapTo", "0.9.1.25168")]
+public static class UserMapToExtensions
+{
+    [return: global::System.Diagnostics.CodeAnalysis.NotNullIfNotNull("user")]
+    public static UserViewModel? MapToUserViewModel(this User? user)
+    {
+        if (ReferenceEquals(user, null))
+        {
+            return null;
+        }
+
+        return new UserViewModel(user.Id, user.FirstName, user.LastName);
+    }
+}
+```
+
+However, sometimes, we may need a secondary constructor, and it might need to be clarified which constructor should be used for mapping. In such cases, we can use the `MapConstructor` attribute to annotate the constructor we want to be used for mapping.
+
+```c#
+[MapFrom(typeof(User))]
+public class UserViewModel
+{
+    public UserViewModel(int id, string firstName, string lastName) => 
+        (Id, FirstName, LastName) = (id, firstName, lastName);
+
+    [MapConstructor]
+    public UserViewModel(string firstName, string lastName)
+        : this(default, firstName, lastName) { }
+
+    public int Id { get; }
+
+    public string FirstName { get; }
+
+    public string LastName { get; }
+}
+```
+
+Having any constructors in the target class will stop the automatic constructor generation. And using the `MapConstructor` attribute will result in the following extension method for the `User` class.
+
+```c#
+[return: global::System.Diagnostics.CodeAnalysis.NotNullIfNotNull("user")]
+public static UserViewModel? MapToUserViewModel(this User? user)
+{
+    if (ReferenceEquals(user, null))
+    {
+        return null;
+    }
+
+    return new UserViewModel(user.FirstName, user.LastName);
+}
+```
