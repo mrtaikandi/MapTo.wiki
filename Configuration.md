@@ -123,7 +123,7 @@ public static class UserMapToExtensions
 }
 ```
 
-However, sometimes, we may need a secondary constructor, and it might need to be clarified which constructor should be used for mapping. In such cases, we can use the `MapConstructor` attribute to annotate the constructor we want to be used for mapping.
+However, sometimes, we need a secondary constructor, and it needs to be clarified which constructor should be used for mapping. In such cases, we can use the `MapConstructor` attribute to annotate the constructor we want to be used for mapping.
 
 ```c#
 [MapFrom(typeof(User))]
@@ -158,3 +158,36 @@ public static UserViewModel? MapToUserViewModel(this User? user)
     return new UserViewModel(user.FirstName, user.LastName);
 }
 ```
+
+## Collections
+`MapTo` can also map any generic type of list, collection and array, and it only requires annotating the element type of the collection with the `MapFrom` attribute.
+
+```c#
+[MapFrom(typeof(Comment))]
+public partial class CommentViewModel
+{
+    public string Text { get; }
+}
+
+[MapFrom(typeof(User))]
+public partial class UserViewModel
+{
+    ...
+
+    public IEnumerable<CommentViewModel> Comments { get; }
+}
+```
+
+The source and destination types of the collection can be different. For example, we can map a `List<User>` to an `IReadOnlyCollection<UserViewModel>` or `IEnumerable<T>`, `IList<T>` or even `T[]`.
+
+## Null Handling
+By default, `MapTo` will handle nullable reference types differently, depending on their nullability annotations. 
+
+When the nullability context is `disabled`, MapTo will ignore all null checks, and the nullability of the target values will be the same as the source property. When the nullability context is `enabled`, MapTo will follow these rules:
+
+- If both the target and source are nullable, it will assign the target property the same value as the source property without performing any null checks.
+- If the target is nullable, but the source is not, it will assign the target property the same value as the source property without performing any null checks, unless there is a PropertyTypeConverterAttribute on the target property. In this case, MapTo will use the nullability context of the converter's return value.
+- If the target is not nullable, but the source is, MapTo will assign an empty collection to the target property if it is a collection. Otherwise, it will report a diagnostic error.
+- If both the target and source are not nullable, MapTo will assign the target property the same value as the source property without performing any null checks.
+
+> You can also change this behaviour by changing the `NullHandling` option in `MapPropertyAttribute`, `MapFromAttribute` or at the assembly level in the `csproj` or `.editorconfig` file.
