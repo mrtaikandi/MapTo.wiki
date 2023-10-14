@@ -191,3 +191,43 @@ When the nullability context is `disabled`, MapTo will ignore all null checks, a
 - If both the target and source are not nullable, MapTo will assign the target property the same value as the source property without performing any null checks.
 
 > You can also change this behaviour by changing the `NullHandling` option in `MapPropertyAttribute`, `MapFromAttribute` or at the assembly level in the `csproj` or `.editorconfig` file.
+
+## Flattening
+Object mapping is particularly handy when we need to convert a complex model to a flattened model that is more suitable for different use cases such as data binding, serialization, and more. For instance, suppose we want to return the following model as a JSON object in an API response. In that case, we can flatten it like this:
+
+```c#
+public record Order(Customer customer)
+{
+	private readonly List<OrderLineItem> _orderLineItems = new List<OrderLineItem>();
+
+	public IReadOnlyCollection<OrderLineItem> OrderLineItems => _orderLineItems;
+
+	public void AddOrderLineItem(Product product, int quantity) =>
+        _orderLineItems.Add(new OrderLineItem(product, quantity));
+
+	public decimal GetTotal() => _orderLineItems.Sum(oli => oli.GetTotal());
+}
+
+public record Product(string Name, decimal Price);
+
+public record Customer(string Name);
+
+public record OrderLineItem(Product Product, int Quantity)
+{
+	public decimal GetTotal() => Quantity * Product.Price;
+}
+```
+We can flatten the above model to the following model:
+
+```c#
+[MapFrom(typeof(Order))]
+public class OrderResponse
+{
+    [MapProperty(From = nameof(Order.Customer.Name))]
+    public string CustomerName { get; }
+
+    //  We can map a property to a property or a parameterless method in the source class.
+    [MapProperty(From = nameof(Order.GetTotal))]
+    public decimal Total { get; }
+}
+```
