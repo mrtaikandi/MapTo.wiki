@@ -231,3 +231,4 @@ public class OrderResponse
     public decimal Total { get; }
 }
 ```
+> Currently, MapTo does not support reverse mapping and unflattening and requires manual creation of the reverse map. However, this feature will be implemented in future releases.
