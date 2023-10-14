@@ -232,3 +232,26 @@ public class OrderResponse
 }
 ```
 > Currently, MapTo does not support reverse mapping and unflattening and requires manual creation of the reverse map. However, this feature will be implemented in future releases.
+
+## Polymorphic Mapping
+`MapTo` can also map polymorphic types and inherently use any mapping configuration defined for the base type. 
+
+```c#
+[MapFrom(typeof(Employee))]
+public partial class EmployeeViewModel
+{
+    public int Id { get; init; }
+
+    public string EmployeeCode { get; set; }
+}
+
+[MapFrom(typeof(Manager))]
+public partial class ManagerViewModel : EmployeeViewModel
+{
+    public ManagerViewModel(int id) => Id = id;
+
+    public int Level { get; init; }
+
+    public List<EmployeeViewModel> Employees { get; set;  } = new();
+}
+```
