@@ -58,7 +58,7 @@ internal static class Converters
 ```
 
 ## Before or After Mapping Events
-Occasionally, we may need to perform some actions before or after mapping. For example, we may need to set a property value before mapping, or we may need to perform some actions after mapping. In such cases, we can use the `BeforeMap` and `AfterMap` properties of the `MapFrom` attribute and register the static methods we want to be called before or after mapping.
+Occasionally, we may need to perform some actions before or after mapping. For example, we may need to set a property value before mapping, or we may need to perform some actions after mapping. In such cases, we can use the `BeforeMap` and `AfterMap` properties of the `MapFrom` attribute and register the `static` methods we want to be called before or after mapping.
 
 ```c#
 [MapFrom(typeof(User), BeforeMap = nameof(BeforeMap), AfterMap = nameof(AfterMap))]
@@ -71,9 +71,52 @@ public partial class UserViewModel
     private static void AfterMap(UserViewModel target) { ... } // The method to be called after mapping.
 }
 ```
-> **Warning** <br> The `BeforeMap` method can either be `void` or return the `source` type. If it returns the `source` type, the returned value will be used for mapping instead of the original `source` value. If you return `null` in the `BeforeMap` method, the mapping will be skipped and `null` will be returned as the result of the mapping operation.
+You can define the before and after mapping methods in the target type class or any other method that target type has access to with the following signatures:
+
+```c#
+static void BeforeMap(<SourcePropertyType>? source);
+static <SourcePropertyType>? BeforeMap(<SourcePropertyType>? source);
+
+static void AfterMap(<TargetPropertyType> target);
+static <TargetPropertyType> AfterMap(<TargetPropertyType> target);
+
+static void AfterMap(<SourcePropertyType> source, <TargetPropertyType> target);
+static <TargetPropertyType> AfterMap(<SourcePropertyType> source, <TargetPropertyType> target);
+```
 
 > 💡 If any of the above attributes require a method, `MapTo` will guide you with appropriate compiler warnings or errors to help with the method declaration.
+
+The `BeforeMap` method can either be `void` or return the `source` type. If it returns the `source` type, the returned value will be used for mapping instead of the original `source` value. If you return `null` in the `BeforeMap` method, the mapping will be skipped, and `null` will be returned as the result of the mapping operation.
+
+You can use the `AfterMap` method to perform any actions after mapping. It can either be `void` or return the `target` type. If it returns the `target` type, the returned value will be used as the result of the mapping operation instead of the original `target` value.
+
+```c#
+public class OrderLine
+{
+    public int Amount { get; set; }
+    public decimal UnitPrice { get; set; }
+}
+
+[MapFrom(typeof(OrderLine), AfterMap = nameof(CalculateTotalPrice))]
+public class OrderLineViewModel
+{    
+    public int Amount { get; }
+    public decimal UnitPrice { get; }
+    public decimal TotalPrice { get; private set; }
+
+    private static void CalculateTotalPrice(OrderLineViewModel target) =>
+        target.TotalPrice = target.Amount * target.UnitPrice;
+}
+
+[MapFrom(typeof(OrderLine), AfterMap = nameof(CalculateTotalPrice))]
+public record OrderLineRecord(int Amount, decimal UnitPrice)
+{
+    public decimal TotalPrice { get; private set; }
+
+    private OrderLineRecord CalculateTotalPrice() =>
+        this with { TotalPrice = Amount * UnitPrice };
+}
+```
 
 ## Constructor Mapping
 `MapTo` can also automatically generate a constructor for read-only properties. To enable this feature, we must declare the target class as `partial` and declare the required properties only with `get` accessors.
