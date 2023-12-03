@@ -298,3 +298,32 @@ public partial class ManagerViewModel : EmployeeViewModel
     public List<EmployeeViewModel> Employees { get; set;  } = new();
 }
 ```
+## Enum Mapping
+Sometimes, we don't necessarily want to use the same enum type in the source and target classes. For example, we may want to use a different name in the target enum, use only some values of the source enum, or even use a different type for the target enum. We can use the `MapFrom` attribute to configure the enum mapping in such cases.
+
+The enum mapping configurations can be defined at the target enum itself, the target class to control all enums in the class, or the project level via project properties or the `.editorconfig` file.
+
+### Enum Mapping Strategies
+We can control how the enum members are mapped by setting the `EnumMappingStrategy` property of the `MapFrom` attribute. The following enum mapping strategies are supported:
+
+ Strategy               | Description
+ ---------------------- | ------------------
+  ByVal                 | Maps the enum values by their underlying values. This is the default strategy.
+  ByName                | Maps the enum values by their names. This strategy is case-sensitive.
+  ByNameCaseInsensitive | Maps the enum values by their names, ignoring the case.
+
+### Fallback Value
+By default, if the source enum value does not exist in the target enum, `MapTo` will throw an exception. However, we can use the `EnumMappingFallbackValue` property of the `MapFrom` attribute to specify a fallback value to be used instead.
+
+### Strict Enum Mapping
+By default (`StrictEnumMapping.Off`), `MapTo` does not enforce any restrictions on mapping enums. However, we can use the `StrictEnumMapping` property of the `MapFrom` attribute to enforce strict enum mapping. The following strict enum mapping options are supported:
+
+ Option           | Description
+ -----------------| ------------------
+  Off             | No restrictions on enum mapping. This is the default option.
+  SourceOnly      | Enforce all source enum members to be mapped to target enum members.
+  TargetOnly      | Enforce all target enum members to be mapped from source enum members.
+  SourceAndTarget | Enforce all source enum members to be mapped to target enum members and all target enum members to be mapped from source enum members.
+
+### Ignore Enum Member
+We can use the `IgnoreEnumMember` attribute to ignore a specific enum member from mapping. This attribute can be used to ignore both source and target enum members, and similar to the `MapFrom` attribute, it can be used at the enum itself, the target class or the project level. This attribute is especially useful when `StrictEnumMapping` is enabled.
