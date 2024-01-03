@@ -327,3 +327,41 @@ By default (`StrictEnumMapping.Off`), `MapTo` does not enforce any restrictions 
 
 ### Ignore Enum Member
 We can use the `IgnoreEnumMember` attribute to ignore a specific enum member from mapping. This attribute can be used to ignore both source and target enum members, and similar to the `MapFrom` attribute, it can be used at the enum itself, the target class or the project level. This attribute is especially useful when `StrictEnumMapping` is enabled.
+
+## Projection (Collections and IQueryable)
+`MapTo` can also map collections and `IQueryable` to other collections and `IQueryable`. This feature is particularly useful when we want to map a collection of entities to a collection of view models or DTOs.
+
+### Automatic Projection
+When mapping an iterable type to the same iterable type, `MapTo` can automatically generate projection extension methods. You can configure which types should be automatically projected by setting the `ProjectTo` property of the `MapFrom` attribute. For example, the following code will generate the `IEnumerable<UserViewModel> MapToUserViewModels(this IEnumerable<User>)` and `List<UserViewModel> MapToUserViewModels(this List<User>)` extension methods.
+
+```c#
+[MapFrom(typeof(User), ProjectTo = ProjectionType.IEnumerable | ProjectionType.List)]
+public class UserViewModel
+{
+    public int Id { get; }
+
+    public string FirstName { get; }
+
+    public string LastName { get; }
+}
+```
+
+> By default, `MapTo` will generate the projection extension methods for arrays, `IEnumerable<T>` and `List<T>`.
+
+### Manual Projection
+We can also manually project most of the .NET's built-in iterable type to another iterable type by creating a `static partial` method in the target class. This is particularly useful when we want to have different method name or the parameter and return types are different iterable types. For example, the following code will generate the `MapToUserViewModels` extension method for the `IEnumerable<User>` to `List<User>` projection.
+
+```c#
+[MapFrom(typeof(User))]
+public class UserViewModel
+{
+    public int Id { get; }
+
+    public string FirstName { get; }
+
+    public string LastName { get; }
+
+    private static partial List<UserViewModel> ToUserViewModels(IEnumerable<User> users);
+}
+
+```
