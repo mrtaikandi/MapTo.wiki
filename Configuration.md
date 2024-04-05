@@ -328,8 +328,10 @@ By default (`StrictEnumMapping.Off`), `MapTo` does not enforce any restrictions 
 ### Ignore Enum Member
 We can use the `IgnoreEnumMember` attribute to ignore a specific enum member from mapping. This attribute can be used to ignore both source and target enum members, and similar to the `MapFrom` attribute, it can be used at the enum itself, the target class or the project level. This attribute is especially useful when `StrictEnumMapping` is enabled.
 
-## Projection (Collections and IQueryable)
-`MapTo` can also map collections and `IQueryable` to other collections and `IQueryable`. This feature is particularly useful when we want to map a collection of entities to a collection of view models or DTOs.
+## Projection (Collections)
+`MapTo` can map collections to other collections. This feature is particularly useful when we want to map a collection of entities to a collection of view models or DTOs.
+
+> 💡At the moment, mapping `IQueryable`s is not supported.
 
 ### Automatic Projection
 When mapping an iterable type to the same iterable type, `MapTo` can automatically generate projection extension methods. You can configure which types should be automatically projected by setting the `ProjectTo` property of the `MapFrom` attribute. For example, the following code will generate the `IEnumerable<UserViewModel> MapToUserViewModels(this IEnumerable<User>)` and `List<UserViewModel> MapToUserViewModels(this List<User>)` extension methods.
